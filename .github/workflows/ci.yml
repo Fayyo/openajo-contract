@@ -25,6 +25,10 @@ jobs:
       # docs/building/build-and-test.md before raising one.
       CIRCLE_WASM_BUDGET: "16384"
       REPUTATION_WASM_BUDGET: "4096"
+      # Hard ceiling for every contract's wasm, in bytes (25 KiB). The
+      # per-contract budgets above may be raised as contracts grow, but never
+      # past this. Raising it is a deliberate change of its own.
+      MAX_WASM_BYTES: "25600"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -66,6 +70,21 @@ jobs:
         run: |
           test -f target/wasm32v1-none/release/reputation.wasm
           test -f target/wasm32v1-none/release/circle.wasm
+
+      - name: Enforce max wasm size (${{ env.MAX_WASM_BYTES }} bytes per contract)
+        run: |
+          status=0
+          for name in circle reputation; do
+            wasm="target/wasm32v1-none/release/${name}.wasm"
+            size=$(wc -c < "$wasm")
+            if [ "$size" -gt "$MAX_WASM_BYTES" ]; then
+              echo "::error file=${wasm}::$(basename "$wasm") is ${size} bytes, over the ${MAX_WASM_BYTES}-byte ceiling"
+              status=1
+            else
+              echo "$(basename "$wasm"): ${size} bytes (ceiling ${MAX_WASM_BYTES})"
+            fi
+          done
+          exit "$status"
 
       - name: Wasm size budget
         run: |

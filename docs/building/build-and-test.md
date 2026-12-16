@@ -113,6 +113,26 @@ needs, then prints the exported function list — a quick check that the contrac
 surface is what you expect. `cargo test`, `clippy` and `fmt` are unaffected and
 still run directly.
 
+### Wasm size limits
+
+CI checks the size of both wasm files after `stellar contract build`, with two
+limits set as env vars in `.github/workflows/ci.yml`:
+
+| Limit | Env var | Value | Applies to |
+| --- | --- | ---: | --- |
+| Ceiling | `MAX_WASM_BYTES` | 25,600 bytes (25 KiB) | each contract |
+| Budget | `CIRCLE_WASM_BUDGET` | 16,384 bytes | `circle.wasm` |
+| Budget | `REPUTATION_WASM_BUDGET` | 4,096 bytes | `reputation.wasm` |
+
+A contract over either limit fails the job. The per-contract budgets catch a
+contract that grows. They can be raised in a PR that explains the growth, but
+not past the ceiling. Raising the ceiling is a separate, deliberate change.
+To check sizes locally after a build:
+
+```bash
+wc -c target/wasm32v1-none/release/circle.wasm target/wasm32v1-none/release/reputation.wasm
+```
+
 ## Reproducible build (Docker)
 
 Verifying a deployment means rebuilding the exact wasm that was uploaded.
@@ -207,5 +227,6 @@ cargo test
 stellar contract build
 ```
 
-`-D warnings` means clippy warnings fail the build. Run the same four locally
-before opening a PR and CI holds no surprises.
+`-D warnings` means clippy warnings fail the build. It then checks the wasm
+sizes against the limits in [Wasm size limits](#wasm-size-limits). Run the
+same four commands locally before opening a PR and CI holds no surprises.

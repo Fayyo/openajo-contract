@@ -63,6 +63,8 @@ here without a version bump.
 - `circle` tests running two circle instances against one `reputation`
   contract: records add up across instances, each outcome's `context` is the
   reporting circle's id, and revoking one instance leaves the other reporting.
+- CI fails when `circle.wasm` or `reputation.wasm` exceeds `MAX_WASM_BYTES`
+  (25 KiB), a hard ceiling above the per-contract budgets.
 
 ### Changed
 
