@@ -55,6 +55,14 @@ here without a version bump.
   the deadline, settles at deadline + 1.
 - `circle` lifecycle tests for a minimum-size (2-member) circle and a
   zero-deposit circle where a missed contribution defaults immediately.
+- `circle` tests for a future `start_at`: `settle_cycle` reverts before the
+  scheduled start, an unpaid cycle settles only after `start_at + period_secs`,
+  and a fully paid one settles at exactly `start_at + period_secs`.
+- `circle` tests pinning the `grace_secs` boundary at `deadline`,
+  `deadline + 1`, `deadline + grace_secs` and `deadline + grace_secs + 1`.
+- `circle` tests running two circle instances against one `reputation`
+  contract: records add up across instances, each outcome's `context` is the
+  reporting circle's id, and revoking one instance leaves the other reporting.
 
 ### Changed
 

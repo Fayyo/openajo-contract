@@ -664,3 +664,9 @@ mod test_reputation;
 mod test_cost;
 
 mod test_views;
+
+mod test_scheduled_start;
+
+mod test_grace_boundary;
+
+mod test_reputation_multi;
